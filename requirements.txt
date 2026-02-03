@@ -1,0 +1,83 @@
+# SG2RSI - Remote Sensing Image Generation via Relational-Geometric Scene Graph
+# Python 3.8.10
+
+# Core Deep Learning Frameworks
+torch==2.1.2+cu118
+torchvision==0.16.2+cu118
+torchaudio==2.1.2+cu118
+pytorch-lightning==2.3.0
+lightning-utilities==0.11.9
+
+# PyTorch Geometric and Dependencies
+torch-geometric==2.6.1
+torch-cluster==1.6.3+pt21cu118
+torch-scatter==2.1.2+pt21cu118
+torch-sparse==0.6.18+pt21cu118
+torch-spline-conv==1.2.2+pt21cu118
+
+# Diffusion Models and Transformers
+diffusers==0.35.1
+transformers==4.19.2
+tokenizers==0.12.1
+huggingface-hub==0.35.3
+safetensors==0.5.3
+
+# Computer Vision
+opencv-python==4.1.2.30
+opencv-python-headless==4.12.0.88
+albumentations==0.4.3
+imageio==2.9.0
+imageio-ffmpeg==0.4.2
+imgaug==0.2.6
+Pillow==9.4.0
+scikit-image==0.19.3
+
+# CLIP and Vision-Language Models
+clip @ git+https://github.com/openai/CLIP.git
+ftfy==6.2.3
+
+# Scientific Computing
+numpy==1.24.2
+scipy==1.10.1
+pandas==2.0.3
+
+# Visualization
+matplotlib==3.7.1
+kornia==0.6.0
+
+# Configuration and Utilities
+omegaconf==2.1.1
+einops==0.3.0
+PyYAML==6.0
+
+# Metrics and Evaluation
+pytorch-fid==0.3.0
+torch-fidelity==0.3.0
+torchmetrics==1.5.2
+
+# Training Utilities
+tensorboard==2.12.0
+wandb
+tqdm==4.61.2
+
+# File Handling
+imageio==2.9.0
+
+# Additional Utilities
+regex==2024.11.6
+fsspec==2025.3.0
+
+# Invisible Watermark (for diffusion models)
+invisible-watermark==0.2.0
+
+# LAMA (for inpainting in dataset construction)
+# Note: Install separately if needed
+
+# Jupyter (Optional, for development)
+jupyter
+jupyterlab==3.6.1
+ipython==8.11.0
+ipykernel==6.21.3
+
+# Note: Some packages may require specific CUDA versions
+# For CUDA 11.8, use: --extra-index-url https://download.pytorch.org/whl/cu118

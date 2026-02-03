@@ -1,0 +1,169 @@
+model:
+  base_learning_rate: 1.0e-04
+  # target: ldm.models.diffusion.ddpm.LatentDiffusion
+  target: bldm.bldm_dual_v2_3_3.BLDM
+  params:
+    # reg_weight: 0.0
+    linear_start: 0.00085
+    linear_end: 0.0120
+    num_timesteps_cond: 1
+    log_every_t: 200
+    timesteps: 1000
+    first_stage_key: "jpg"
+    cond_stage_key: "txt"
+    image_size: 64
+    channels: 4
+    cond_stage_trainable: false   # Note: different from the one we trained before
+    conditioning_key: crossattn
+    monitor: val/loss_simple_ema
+    scale_factor: 0.18215
+
+    use_scene_graph: True
+
+    scheduler_config: # 10000 warmup steps
+      target: ldm.lr_scheduler.LambdaLinearScheduler
+      params:
+        warm_up_steps: [ 1 ] # NOTE for resuming. use 10000 if starting from scratch
+        # warm_up_steps: [ 10000 ] # NOTE for resuming. use 10000 if starting from scratch
+        cycle_lengths: [ 10000000000000 ] # incredibly large number to prevent corner cases
+        f_start: [ 1.e-6 ]
+        f_max: [ 1. ]
+        f_min: [ 1. ]
+
+    unet_config:
+      target: ldm.modules.diffusionmodules.openaimodel_bbox_v2_2.UNetModel
+      params:
+        image_size: 32 # unused
+        in_channels: 4
+        out_channels: 4
+        model_channels: 320
+        attention_resolutions: [ 4, 2, 1 ]
+        num_res_blocks: 2
+        channel_mult: [ 1, 2, 4, 4 ]
+        num_heads: 8
+        use_spatial_transformer: True
+        transformer_depth: 1
+        context_dim: 768
+        use_checkpoint: True
+        legacy: False
+
+    first_stage_config:
+      target: ldm.models.autoencoder.AutoencoderKL
+      params:
+        embed_dim: 4
+        monitor: val/rec_loss
+        ddconfig:
+          double_z: true
+          z_channels: 4
+          resolution: 256
+          in_channels: 3
+          out_ch: 3
+          ch: 128
+          ch_mult:
+          - 1
+          - 2
+          - 4
+          - 4
+          num_res_blocks: 2
+          attn_resolutions: []
+          dropout: 0.0
+        lossconfig:
+          target: torch.nn.Identity
+
+    cond_stage_config:
+      target: ldm.modules.encoders.modules.FrozenCLIPEmbedder
+      # params:
+      #   with_bbox: True
+      #   # extend_outputlen: 385 ## 77*5
+      #   extend_outputlen: 616 ## 77*8 1232
+
+    condition_tokenizer:
+      target: bldm.condition_encoder.RBoxEncoder
+      params:
+        in_dim: 768
+        out_dim: 768
+
+    sg_conditioner_config:
+      target: bldm.scene_graph_conditioner_1.SceneGraphConditioner
+      params:
+        pretrained_path: /path/to/checkpoint_star.pt
+        freeze_encoder: True
+        encoder_config:
+          semantic_in_dim: 512
+          geom_in_dim: 8
+          hidden_dim: 512
+          num_gnn_layers: 2
+
+    # mask_attention:
+    #   target: bldm.mask_attention.MaskCrossAttention
+    #   params:
+    #     in_channels: 320
+    #     n_heads: 8
+    #     d_head: 40
+    #     inner_dim: 320
+    #     context_dim: 768
+
+
+data:
+  target: main.DataModuleFromConfig
+  params:
+    batch_size: 1
+    num_workers: 8
+    wrap: false
+    train:
+      target: src.datasets.new_dataset.AeroGenSceneGraphDataset
+      params:
+        aero_ann_path: "/path/to/STAR/Annotations_OBB"
+        aero_img_path: "/path/to/STAR/images_jpg/"
+        visual_feature_dir: "/path/to/STAR/images_jpg/"
+        resolution: 512
+        mask_size: 64
+        mode: 'train'
+
+        sg_root: "/path/to/STAR"
+        sg_split: 'train'
+
+        max_sg_nodes: 50
+        max_sg_edges: 2500
+
+    validation:
+      target: src.datasets.new_dataset.AeroGenSceneGraphDataset
+      params:
+        aero_ann_path: "/path/to/STAR/Annotations_OBB"
+        aero_img_path: "/path/to/STAR/images_jpg/"
+        visual_feature_dir: "/path/to/STAR/images_jpg/"
+        resolution: 512
+        mask_size: 64
+        mode: 'val'
+
+        sg_root: "/path/to/STAR"
+        sg_split: 'val'
+
+        max_sg_nodes: 50
+        max_sg_edges: 2500
+
+lightning:
+  callbacks:
+    image_logger:
+      target: main.ImageLogger
+      params:
+        # batch_frequency: 13880
+        batch_frequency: 6250
+        # log_on_batch_idx: True
+        max_images: 4
+        increase_log_steps: False
+
+    metrics_over_trainsteps_checkpoint:
+      target: pytorch_lightning.callbacks.ModelCheckpoint
+      params:
+        every_n_train_steps: 25000
+        save_top_k: -1
+        save_weights_only: True
+
+  trainer:
+    benchmark: True
+    max_steps: 125000
+    check_val_every_n_epoch: 125000
+    strategy: 'ddp_find_unused_parameters_true'
+    accelerator: "gpu"
+    gpus: [0,1,2,3]
