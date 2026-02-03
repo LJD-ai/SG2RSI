@@ -14,9 +14,6 @@
 - [Acknowledgments](#acknowledgments)
 
 ## About The Dataset
-
-You can download the DIOR-SG dataset at [https://huggingface.co/datasets/LJD-ai/DIOR-SG/tree/main](https://huggingface.co/datasets/LJD-ai/DIOR-SG/tree/main).
-
 **DIOR-SG** is a novel Scene Graph (SG) dataset specifically designed for remote sensing (RS) image generation and understanding. Built upon the well-established [DIOR](https://gcheng-nwpu.github.io/dataset/dior.html) dataset, its primary innovation is the introduction of **Structured Background Nodes**.
 
 In traditional scene graph datasets, the background is often overlooked or treated as a single, simple label. However, in remote sensing imagery, the background (e.g., mountains, rivers, desert) is not just a container for foreground objects but a critical component that provides essential context and significantly influences the scene's overall layout and realism. DIOR-SG addresses this gap by explicitly modeling the background as a first-class node in the scene graph, endowing it with rich semantic and structural information.
